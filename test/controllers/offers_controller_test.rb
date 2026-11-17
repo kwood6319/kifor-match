@@ -110,9 +110,16 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
 
   test "another donor's offer is absent from the offer list" do
     @offer.update!(message: "Private offer marker")
-    sign_in other_user
+    sign_in @other_user
     get offers_path(locale: :en)
     assert_response :success
-    assert_no_match "provate offer marker", response.body
+    assert_no_match "private offer marker", response.body
+  end
+
+  test "donor cannot see another donor's offer in the list" do
+    sign_in @other_user
+    get offers_path(locale: :en)
+    assert_response :success
+    assert_select "a[href=?]", offer_path(id: @offer.id, locale: :en), count: 0
   end
 end

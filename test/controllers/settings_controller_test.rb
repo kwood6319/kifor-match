@@ -65,4 +65,10 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     get settings_path(locale: :en)
     assert_redirected_to new_user_session_path(locale: :en)
   end
+
+  test "guest cannot update profile settings" do
+    patch settings_path(locale: :en), params: { donor: { display_name: "Changed by guest"} }
+    assert_redirected_to new_user_session_path(locale: :en)
+    assert_equal "Settings Donor", @donor.reload.display_name
+  end
 end
