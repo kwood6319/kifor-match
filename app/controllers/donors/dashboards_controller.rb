@@ -5,11 +5,12 @@ module Donors
     def show
       authorize :donor_dashboard, :show?
       # Start with your policy scope and include charity to avoid N+1 queries
-      @requests = policy_scope(Request).includes(:charity).where.not(status: "archived").where("quantity_remaining > 0")
+      @requests = policy_scope(Request).includes(charity: :address)
+                                       .where.not(status: "archived").where("quantity_remaining > 0")
 
       @top_categories = CategoryList.top_categories
 
-      @pending_offers = current_donor.offers.active.includes(request: :charity).order(updated_at: :desc)
+      assign_tracker_offers(current_donor.offers.includes(request: { charity: :address }).order(updated_at: :desc))
       @notifications = current_donor.notifications.undismissed.includes(offer: :request).order(created_at: :desc)
 
       # # Setup dynamic variables for your dropdown menus
@@ -40,6 +41,23 @@ module Donors
       # end
 
       # @requests = @requests.order(created_at: :desc)
+    end
+
+    private
+
+    # Approved offers need shipping info. Rejected offers on a still-open
+    # request stay listed until the donor dismisses (archives) them.
+    # TO DO: Decide whether archived rejected offers should appear in a History tab.
+    def assign_tracker_offers(offers)
+      @attention_offers = offers.where(status: "approved")
+                                .or(offers.where(status: "rejected", archived_at: nil)
+                                          .where.not(requests: { status: "archived" }))
+                                .references(:requests)
+      @submitted_offers = offers.where(status: "submitted")
+      # On their way, split by how they're getting there
+      @shipped_offers = offers.where(status: "shipped", delivery_method: "shipping")
+      @drop_off_offers = offers.where(status: "shipped", delivery_method: "drop_off")
+      @received_offers = offers.where(status: %w[received flagged])
     end
   end
 end

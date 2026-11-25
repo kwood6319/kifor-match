@@ -22,32 +22,29 @@ class OfferPolicy < ApplicationPolicy
     end
   end
 
-  def index?
-    true
-  end
-
-  def search?
-    true
-  end
-
   def show?
     admin? || owning_donor? || owning_charity?
   end
 
   def create?
-    admin? || donor.present?
+    admin? || (donor.present? && record.request.charity.visible?)
   end
 
+  # Donors can't edit or delete rejected offers, only archive (dismiss) them.
   def destroy?
-    admin? || owning_donor?
+    admin? || (owning_donor? && !record.rejected?)
   end
 
   def edit?
-    owning_donor?
+    owning_donor? && !record.rejected?
   end
 
   def update?
-    owning_donor?
+    owning_donor? && !record.rejected?
+  end
+
+  def archive?
+    owning_donor? && record.rejected? && !record.archived?
   end
 
   def approve?
@@ -60,6 +57,10 @@ class OfferPolicy < ApplicationPolicy
 
   def mark_received?
     admin? || owning_charity?
+  end
+
+  def resolve?
+    admin? && record.status == "flagged"
   end
 
   def mark_as_shipped?

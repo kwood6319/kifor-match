@@ -1,21 +1,19 @@
 class RequestsController < ApplicationController
   before_action :set_request, only: %i[show edit update archive destroy]
-  before_action :show_back_button, only: %i[index show]
+  before_action :show_back_button, only: %i[index show new create edit update]
 
   def index
     # Start with your policy scope and include charity to avoid N+1 queries
-    @requests = policy_scope(Request).includes(:charity).where.not(status: %w[inactive archived])
+    @requests = policy_scope(Request).includes(charity: :address).where.not(status: %w[inactive archived])
     @requests = @requests.where("quantity_remaining > 0")
 
     # Setup dynamic variables for your dropdown menus
     @categories = CategoryList::CATEGORIES.keys
 
-    # 1. Text Search (Title or Charity Name)
+    # 1. Text Search (Title only: matching charity names would reveal who posted a request)
     if params[:query].present?
       # ILIKE is PostgreSQL's case-insensitive search
-      sql_query = "requests.title ILIKE :query OR charities.org_name ILIKE :query"
-      # We must join the charities table so SQL knows what 'charities.org_name' is
-      @requests = @requests.joins(:charity).where(sql_query, query: "%#{params[:query]}%")
+      @requests = @requests.where("requests.title ILIKE :query", query: "%#{params[:query]}%")
     end
 
     # 2. Category Filter
@@ -26,8 +24,8 @@ class RequestsController < ApplicationController
 
     # 3. Prefecture Filter
     if params[:prefecture].present?
-      # We join charities again to filter by the associated charity's prefecture
-      @requests = @requests.joins(:charity).where(charities: { prefecture: params[:prefecture] })
+      # The charity's prefecture lives on its address
+      @requests = @requests.joins(charity: :address).where(addresses: { prefecture: params[:prefecture] })
     end
 
     # 4. "No Offers Yet" Checkbox
@@ -37,15 +35,24 @@ class RequestsController < ApplicationController
       @requests = @requests.left_outer_joins(:offers).where(offers: { id: nil })
     end
 
+    # 5. Shipping is a charity-wide setting
+    @requests = @requests.joins(:charity).where(charities: { accepts_shipping: true }) if params[:shipping] == "1"
+
+    # 6. Drop-off: the need allows it and its charity takes drop-offs
+    if params[:drop_off] == "1"
+      @requests = @requests.joins(:charity).where(allows_drop_off: true, charities: { accepts_drop_off: true })
+    end
+
     @requests = @requests.order(created_at: :desc)
   end
 
   def show
     authorize @request
-    @offers = @request.offers
+    @offers = @request.offers.includes(:feedback)
     set_donor
 
-    @offer = Offer.new(request: @request, donor: @donor)
+    # Pre-select the first way this need can be reached (drop-off if the charity doesn't ship)
+    @offer = Offer.new(request: @request, donor: @donor, delivery_method: @request.delivery_methods.first || "shipping")
     @first_offer = @donor.nil? || @donor.offers.none?
     @my_offer = (@offers.find_by(donor: @donor) if @donor)
     @editing_offer = @offers.find_by(id: params[:edit_offer])
@@ -54,7 +61,12 @@ class RequestsController < ApplicationController
   end
 
   def new
-    @request = Request.new
+    # New needs follow the charity's drop-off setting; the charity can untick it per need
+    @request = Request.new(
+      quantity_needed: 1,
+      urgency: "medium",
+      allows_drop_off: current_charity&.accepts_drop_off? || false
+    )
     authorize @request
   end
 
@@ -105,7 +117,7 @@ class RequestsController < ApplicationController
   def destroy
     authorize @request
     @request.destroy
-    redirect_to charities_dashboard_path, notice: "Request deleted"
+    redirect_to charities_dashboard_path, notice: t("messages.request_deleted")
   end
 
   private
@@ -121,7 +133,7 @@ class RequestsController < ApplicationController
   def request_params
     params.require(:request).permit(:title, :description, :quantity_needed,
                                     :quantity_remaining, :condition, :urgency,
-                                    :status, :estimated_arrival, category: [],
-                                                                 subcategory: [])
+                                    :status, :estimated_arrival, :allows_drop_off,
+                                    category: [], subcategory: [])
   end
 end

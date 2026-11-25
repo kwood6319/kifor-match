@@ -1,23 +1,40 @@
 .pill-urgent {
-  background-color: #d4026b;
+  background-color: $km--pill-urgent;
   font-weight: 300;
-  width: 70px;
+  min-width: 70px;
 }
 
 .pill-high {
-  background-color: #FE0181;
+  background-color: $km--pill-high;
   font-weight: 300;
-  width: 70px;
+  min-width: 70px;
 }
 
 .pill-medium {
-  background-color: #FF7DB4;
+  background-color: $km--pill-medium;
   font-weight: 300;
-  width: 70px;
+  min-width: 70px;
 }
 
 .pill-low {
-  background-color: #FFA9C6;
+  background-color: $km--pill-low;
   font-weight: 300;
-  width: 70px;
+  min-width: 70px;
+}
+
+// Feedback tags, coloured by how serious they are
+.km--feedback-tag-positive {
+  // Cards are tan, so positive tags are white to stand out
+  background-color: $km--light;
+  color: $km--dark;
+}
+
+.km--feedback-tag-negative {
+  background-color: $km--pill-low;
+  color: $km--dark;
+}
+
+.km--feedback-tag-critical {
+  background-color: $km--danger-pink;
+  color: $km--light;
 }

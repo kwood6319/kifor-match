@@ -1,6 +1,6 @@
 class DonorsController < ApplicationController
-  before_action :set_donor, only: %i[show approve destroy]
-  before_action :show_back_button, only: %i[index show]
+  before_action :set_donor, only: %i[show approve deactivate destroy]
+  before_action :show_back_button, only: %i[show]
 
   def index
     authorize Donor
@@ -20,8 +20,11 @@ class DonorsController < ApplicationController
     authorize @donor
 
     @offers = @donor.offers.active.includes(request: :charity).order(created_at: :desc)
+    @past_offers = @donor.offers.where(active: false).includes(request: :charity).order(updated_at: :desc)
     @total_offers_count = @donor.offers.count
     @completed_offers_count = @donor.offers.where(status: "completed").count
+    @feedbacks = Feedback.joins(:offer).where(offers: { donor_id: @donor.id })
+                         .includes(offer: { request: :charity }).order(created_at: :desc)
   end
 
   def destroy
@@ -32,9 +35,18 @@ class DonorsController < ApplicationController
 
   def approve
     authorize @donor
-    @donor.update(approved: true)
+    if @donor.update(approved: true)
+      redirect_back fallback_location: donors_path, status: :see_other, notice: t("donors.approved")
+    else
+      redirect_back fallback_location: donors_path, status: :see_other,
+                    alert: t("donors.approve_failed", errors: @donor.errors.full_messages.to_sentence)
+    end
+  end
 
-    redirect_back fallback_location: donors_path, status: :see_other, notice: "Donor approved!"
+  def deactivate
+    authorize @donor
+    @donor.user.update!(active: false)
+    redirect_back fallback_location: admins_dashboard_path, status: :see_other, notice: t("donors.deactivated")
   end
 
   private
