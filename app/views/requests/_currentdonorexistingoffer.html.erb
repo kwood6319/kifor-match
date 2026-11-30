@@ -43,7 +43,7 @@
     <% end %>
     <p class="km--text-card-content"><%= offer.drop_off? ? t("drop_off.bring_to_address") : t("statuses.donor.charity_shipping_info") %></p>
     <%= render "shared/charity_shipping_address", offer: offer %>
-    <%= render "requests/delivery_details_form", offer: offer, edit_link: true %>
+    <%= render "requests/delivery_details_form", offer: offer %>
   <% elsif offer.status == "rejected" %>
     <p class="km--text-card-content"><%= t("statuses.donor.rejected_message") %></p>
     <p class="km--text-card-category km--text-soft mt-3 mb-2"><%= t("activerecord.attributes.offer.rejection_reason") %></p>
@@ -75,8 +75,9 @@
   <% elsif offer.status.in?(%w[received flagged completed]) %>
     <p class="km--text-card-content"><%= t("statuses.donor.received_message") %></p>
   <% end %>
-  <% can_edit = offer.status.to_s == "submitted" %>
-  <% can_delete = offer.status.to_s == "submitted" %>
+  <%# Offers lock once sent: only admins edit, and donors withdraw until the charity responds %>
+  <% can_edit = policy(offer).edit? %>
+  <% can_delete = policy(offer).destroy? %>
   <% if can_edit || can_delete %>
     <div class="d-flex justify-content-end gap-3 mt-3">
       <% if can_delete %>

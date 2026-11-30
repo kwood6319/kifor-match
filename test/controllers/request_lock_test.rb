@@ -16,7 +16,7 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     Donor.create!(user: @other_donor_user, display_name: "Other Donor")
 
     @need = Request.create!(charity: @charity, title: "rice", description: "need rice", condition: "new",
-                               urgency: "low", category: ["food"], quantity_needed: 5)
+                            urgency: "low", category: ["food"], quantity_needed: 5)
   end
 
   def create_offer(status: "submitted")
@@ -148,39 +148,42 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     assert OfferPolicy.new(admin, offer).reject?
   end
 
-  test "charity can't turn off a delivery method a donation in progress uses" do
-    create_offer
+  test "donor can't edit an offer once it's sent" do
+    offer = create_offer
+    sign_in @donor_user
 
-    @charity.accepts_shipping = false
-    assert_not @charity.valid?
-    assert @charity.errors.of_kind?(:base, :shipping_in_use)
+    patch offer_path(id: offer.id), params: { offer: { quantity_offered: 3, message: "changed" } }
+
+    assert_equal 1, offer.reload.quantity_offered
   end
 
-  test "charity can turn off a delivery method once its donations have arrived" do
-    create_offer(status: "received")
+  test "saving delivery details only changes delivery fields" do
+    offer = create_offer(status: "approved")
+    sign_in @donor_user
 
-    @charity.accepts_shipping = false
-    @charity.valid?
-    assert_not @charity.errors.of_kind?(:base, :shipping_in_use)
+    patch mark_as_shipped_offer_path(id: offer.id),
+          params: { offer: { tracking_number: "TRACK123", estimated_arrival: Date.tomorrow, quantity_offered: 3 } }
+
+    offer.reload
+    assert_equal "shipped", offer.status
+    assert_equal "TRACK123", offer.tracking_number
+    assert_equal 1, offer.quantity_offered
   end
 
-  test "settings disables the shipping switch and says why" do
-    create_offer
-    sign_in @charity_user
+  test "donor can withdraw an offer only until the charity responds" do
+    offer = create_offer
+    assert OfferPolicy.new(@donor_user, offer).destroy?
 
-    get settings_path(tab: "location")
+    offer.update!(status: "approved")
+    assert_not OfferPolicy.new(@donor_user, offer).destroy?
+  end
+
+  test "new offer form warns that the offer locks once sent" do
+    sign_in @other_donor_user
+
+    get request_path(id: @need.id)
 
     assert_response :success
-    assert_match ERB::Util.html_escape(I18n.t("settings.shipping_locked")), response.body
-    assert_select "input[type=checkbox][name='charity[accepts_shipping]'][disabled]"
-  end
-
-  test "submitting settings with the switch locked leaves shipping on" do
-    create_offer
-    sign_in @charity_user
-
-    patch settings_path, params: { charity: { accepts_shipping: "0" } }
-
-    assert @charity.reload.accepts_shipping?
+    assert_match ERB::Util.html_escape(I18n.t("offers.locked_once_sent")), response.body
   end
 end

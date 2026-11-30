@@ -30,17 +30,19 @@ class OfferPolicy < ApplicationPolicy
     admin? || (donor.present? && record.request.charity.visible? && !record.request.archived?)
   end
 
-  # Donors can't edit or delete rejected offers, only archive (dismiss) them.
+  # Donors can withdraw an offer until the charity responds to it.
   def destroy?
-    admin? || (owning_donor? && !record.rejected?)
+    admin? || (owning_donor? && record.status == "submitted")
   end
 
+  # An offer locks once sent, so the charity never sees it change under them.
+  # Donors still add delivery details through mark_as_shipped.
   def edit?
-    owning_donor? && !record.rejected?
+    admin?
   end
 
   def update?
-    owning_donor? && !record.rejected?
+    admin?
   end
 
   def archive?
@@ -52,8 +54,7 @@ class OfferPolicy < ApplicationPolicy
   end
 
   # Charities can only reject before accepting: once approved, the donor may already be
-  # preparing or shipping it. A donor amendment resubmits it, reopening rejection.
-  # Admins can reject at any stage.
+  # preparing or shipping it. Admins can reject at any stage.
   def reject?
     admin? || (owning_charity? && record.status == "submitted")
   end

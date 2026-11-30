@@ -72,8 +72,5 @@
       </button>
     <% end %>
     <%= f.submit t("buttons.save"), class: "km--btn km--btn-primary", data: { drop_off_picker_target: "submit" } %>
-    <% if local_assigns[:edit_link] %>
-      <%= link_to t("buttons.edit"), request_path(offer.request, edit_offer: offer.id), class: "km--btn km--btn-primary" %>
-    <% end %>
   </div>
 <% end %>

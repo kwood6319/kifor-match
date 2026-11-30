@@ -67,6 +67,7 @@ ja:
     used_good: "中古 - 良い"
     no_condition: "状態未指定"
   offers:
+    locked_once_sent: "送信後は寄付内容を編集できません。団体が返答するまでは取り下げることができます。"
     offers: "寄付"
     edit_offer: "寄付を編集"
     your_message: "あなたのメッセージ"

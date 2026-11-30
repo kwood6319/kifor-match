@@ -96,6 +96,7 @@ en:
     used_good: "Used - Good"
     no_condition: "No condition provided"
   offers:
+    locked_once_sent: "Once you send this offer, you can't edit it. You can still withdraw it until the charity responds."
     offers: "Donations"
     edit_offer: "Edit donation"
     your_message: "Your message"
