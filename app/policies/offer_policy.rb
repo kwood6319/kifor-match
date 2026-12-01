@@ -53,8 +53,9 @@ class OfferPolicy < ApplicationPolicy
     admin? || owning_charity?
   end
 
-  # Charities can only reject before accepting: once approved, the donor may already be
-  # preparing or shipping it. Admins can reject at any stage.
+  # A charity can only reject an offer it hasn't responded to yet (status "submitted").
+  # Once it approves the offer (the "Accept" button), the donor is shown the delivery
+  # details and may already be packing or shipping, so only admins can reject after that.
   def reject?
     admin? || (owning_charity? && record.status == "submitted")
   end

@@ -41,18 +41,44 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     assert_equal 3, @need.quantity_needed
   end
 
-  test "a locked update keeps locked fields and applies urgency and quantity increases" do
+  test "a locked update ignores changes to locked fields" do
     create_offer
     sign_in @charity_user
 
-    patch request_path(id: @need.id),
-          params: update_params(title: "beans", category: [""], urgency: "urgent", quantity_needed: 7)
+    patch request_path(id: @need.id), params: update_params(title: "beans")
 
-    @need.reload
-    assert_equal "rice", @need.title
-    assert_equal ["food"], @need.category
-    assert_equal "urgent", @need.urgency
-    assert_equal 7, @need.quantity_needed
+    assert_redirected_to request_path(id: @need.id)
+    assert_equal "rice", @need.reload.title
+  end
+
+  # Disabled checkboxes aren't submitted, so a locked form sends only Rails' hidden "" category field
+  test "a locked update doesn't wipe the categories" do
+    create_offer
+    sign_in @charity_user
+
+    patch request_path(id: @need.id), params: update_params(category: [""])
+
+    # The save must go through: a failed "can't be blank" save would also leave categories unchanged
+    assert_redirected_to request_path(id: @need.id)
+    assert_equal ["food"], @need.reload.category
+  end
+
+  test "a locked update can change the urgency" do
+    create_offer
+    sign_in @charity_user
+
+    patch request_path(id: @need.id), params: update_params(urgency: "urgent")
+
+    assert_equal "urgent", @need.reload.urgency
+  end
+
+  test "a locked update can raise the quantity" do
+    create_offer
+    sign_in @charity_user
+
+    patch request_path(id: @need.id), params: update_params(quantity_needed: 7)
+
+    assert_equal 7, @need.reload.quantity_needed
   end
 
   test "a locked update can't lower the quantity" do
@@ -105,6 +131,7 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     end
     assert @need.reload.archived?
     assert_equal "no longer needed", offer.reload.rejection_reason
+    assert_equal I18n.t("messages.request_deleted"), flash[:notice]
   end
 
   test "deleting a request with no offers destroys it" do
@@ -113,6 +140,7 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     assert_difference "Request.count", -1 do
       delete request_path(id: @need.id)
     end
+    assert_equal I18n.t("messages.request_deleted"), flash[:notice]
   end
 
   test "an archived request is hidden from the public but open to donors who offered" do

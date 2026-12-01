@@ -118,14 +118,13 @@ class RequestsController < ApplicationController
     authorize @request
     # Rejected offers stay behind so the donor's rejection notification (and its
     # reason) still has a need to link to. Archive instead of deleting them.
+    # To the charity it's a delete either way, so both paths show the same message.
     if @request.offers.exists?
       @request.archive!
-      notice = t("messages.request_removed")
     else
       @request.destroy
-      notice = t("messages.request_deleted")
     end
-    redirect_to charities_dashboard_path, notice: notice
+    redirect_to charities_dashboard_path, notice: t("messages.request_deleted")
   end
 
   private
