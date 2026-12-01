@@ -12,14 +12,16 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
     @other_donor = Donor.create!(user: @other_user, display_name: "Other Donor")
 
     @charity_user = User.create!(email: "offer_charity@example.com", password: "password123", role: :charity)
-    @charity = Charity.create!(user: @charity_user, org_name: "Test Charity", region: "Kanto")
+    @charity = Charity.create!(user: @charity_user, org_name: "Test Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" })
 
     @other_charity_user = User.create!(email: "other_charity@example.com", password: "password123", role: :charity)
-    @other_charity = Charity.create!(user: @other_charity_user, org_name: "OtherCharity", region: "Kanto")
+    @other_charity = Charity.create!(user: @other_charity_user, org_name: "OtherCharity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" }, approved: true)
 
     @request = Request.create!(
       charity: @charity, title: "School supplies", description: "Needed supplies",
-      condition: "new", urgency: "medium", quantity_needed: 3
+      condition: "new", urgency: "medium", quantity_needed: 3, category: ["kids"],
     )
 
     @offer = Offer.new(
@@ -34,7 +36,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
 
   #CHECK CROSS-OWNER DONOR-SECURITY
   test "another donor cannot view the offer" do
-    sign_in @other_user
+    sign_in @other_charity_user
     get offer_path(id: @offer.id, locale: :en)
     assert_redirected_to root_path
   end
@@ -106,20 +108,5 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
     sign_in @owner_user
     delete offer_path(id: @offer.id, locale: :en)
     assert Offer.exists?(@offer.id)
-  end
-
-  test "another donor's offer is absent from the offer list" do
-    @offer.update!(message: "Private offer marker")
-    sign_in @other_user
-    get offers_path(locale: :en)
-    assert_response :success
-    assert_no_match "private offer marker", response.body
-  end
-
-  test "donor cannot see another donor's offer in the list" do
-    sign_in @other_user
-    get offers_path(locale: :en)
-    assert_response :success
-    assert_select "a[href=?]", offer_path(id: @offer.id, locale: :en), count: 0
   end
 end

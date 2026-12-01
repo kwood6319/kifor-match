@@ -8,7 +8,10 @@ class CharitiesControllerTest < ActionDispatch::IntegrationTest
     @charity_user = User.create!(email: "approval_charity@example.com", password: "password123", role: :charity)
     @admin_user = User.create!(email: "approval_admin@example.com", password: "password123", role: :admin)
 
-    @charity = Charity.create!(user: @charity_user, org_name: "Approval Test Charity", region: "Kanto")
+    Donor.create!(user: @donor_user, display_name: "Approval Test Donor")
+
+    @charity = Charity.create!(user: @charity_user, org_name: "Approval Test Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" })
   end
 
   test "donor cannot approve charity" do
@@ -28,7 +31,7 @@ class CharitiesControllerTest < ActionDispatch::IntegrationTest
   test "charity cannot approve itself" do
     sign_in @charity_user
     patch approve_charity_path(id: @charity.id, locale: :en)
-    assert_redirected_to root_path
+    assert_redirected_to "/en/pending_approval"
     assert_not @charity.reload.approved?
   end
 

@@ -8,12 +8,14 @@ class RequestsControllerTest < ActionDispatch::IntegrationTest
     @owner_user = User.create!(email: "rrrequest_owner@example.com", password: "password123", role: :charity)
     @other_user = User.create!(email: "rrrequest_other@example.com", password: "password123", role: :charity)
 
-    @owner_charity = Charity.create!(user: @owner_user, org_name: "Owner Charity", region: "Kanto")
-    @other_charity = Charity.create!(user: @other_user, org_name: "Other Charity", region: "Kanto")
+    @owner_charity = Charity.create!(user: @owner_user, org_name: "Owner Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" }, approved: true,)
+    @other_charity = Charity.create!(user: @other_user, org_name: "Other Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" }, approved: true,)
 
     @owned_request = Request.create!(
     charity: @owner_charity, title: "School supplies", description: "Needed supplies",
-    condition: "new", urgency: "medium", quantity_needed: 3
+    condition: "new", urgency: "medium", quantity_needed: 3, category: ["kids"],
     )
   end
 
@@ -31,6 +33,12 @@ class RequestsControllerTest < ActionDispatch::IntegrationTest
     delete request_path(id: @owned_request.id, locale: :en)
     assert_redirected_to root_path
     assert Request.exists?(@owned_request.id)
+  end
+
+  test "charity cannot set remaining quantity directly" do
+    sign_in @owner_user
+    patch request_path(id: @owned_request.id, locale: :en), params: { request: { quantity_remaining: 0 } }
+    assert_equal 3, @owned_request.reload.quantity_remaining
   end
 
   # ARCHIVING

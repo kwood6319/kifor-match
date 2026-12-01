@@ -8,6 +8,10 @@ class DonorsControllerTest < ActionDispatch::IntegrationTest
     @donor_user = User.create!(email: "donor_approval_owner@example.com", password: "password123", role: :donor)
     @admin_user = User.create!(email: "donor_approval_admin@example.com", password: "password123", role: :admin)
 
+    Charity.create!(user: @charity_user, org_name: "Acting Charity", approved: true,
+      address_attributes: { postal_code: "1500001", region: "Kanto",
+      prefecture: "Tokyo", city: "Shibuya", street: "1-1" })
+
     @donor = Donor.create!(user: @donor_user, display_name: "Approval Test Donor")
   end
 

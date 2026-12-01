@@ -8,20 +8,23 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     @donor = Donor.create!(user: @user, display_name: "Settings Donor")
 
     @charity_user = User.create!(email: "settings_charity@example.com", password: "password123", role: :charity)
-    @charity = Charity.create!(user: @charity_user, org_name: "Settings Charity", region: "Kanto")
+    @charity = Charity.create!(user: @charity_user, org_name: "Settings Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
+                      prefecture: "Tokyo", city: "Shibuya", street: "1-1" })
   end
 
   test "wrong current password cannot change the account password" do
     sign_in @user
-    patch settings_account_path(locale: :en),
+    patch settings_password_path(locale: :en),
     params: { user: { current_password: "wrong", password: "newpassword123", password_confirmation: "newpassword123" } }
     assert_response :unprocessable_entity
-    assert @user.reload.valid_passwor?("password123")
+    assert @user.reload.valid_password?("password123")
   end
 
   test "correct current password changes the account password" do
     sign_in @user
-    patch settings_account_path(locale: :en), params: { user: { current_passowrd: "password123", password_confirmation: "newpassword123" } }
+    patch settings_password_path(locale: :en),
+      params: { user: { current_password: "password123", password: "newpassword123",
+                        password_confirmation: "newpassword123" } }
     assert_response :redirect
     assert @user.reload.valid_password?("newpassword123")
   end
