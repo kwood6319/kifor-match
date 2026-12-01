@@ -95,6 +95,7 @@ en:
     used_good: "Used - Good"
     no_condition: "No condition provided"
   offers:
+    locked_once_sent: "Once you send this offer, you can't edit it. You can still withdraw it until the charity responds."
     offers: "Donations"
     edit_offer: "Edit donation"
     your_message: "Your message"
@@ -182,6 +183,8 @@ en:
     deactivated: "Deactivated"
     reset_categories: "Reset categories"
   requests:
+    locked_notice: "A donor has made an offer on this need, so only the urgency can be changed and the quantity can only be increased."
+    delete_locked: "Reject the open donations on this need before deleting it. The donors will be notified."
     new_request: "New need"
     create_request: "Post"
     tell_us: "Tell us a little more about what you need"
