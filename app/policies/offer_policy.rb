@@ -64,13 +64,13 @@ class OfferPolicy < ApplicationPolicy
   end
 
   def mark_as_shipped?
-    admin? || owning_donor?
+    admin? || (owning_donor? && record.status.in?(%w[approved shipped]))
   end
 
   private
 
   def admin?
-    user&.respond_to?(:role) && user.role == "admin"
+    user.respond_to?(:role) && user.role == "admin"
   end
 
   def donor
