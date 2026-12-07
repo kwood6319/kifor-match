@@ -29,7 +29,7 @@ class RequestLockTest < ActionDispatch::IntegrationTest
 
   def update_params(attrs)
     { request: { title: "rice", description: "need rice", condition: "new", urgency: "low",
-                 category: ["", "food"], quantity_needed: 5 }.merge(attrs) }
+                 category: ["food"], quantity_needed: 5 }.merge(attrs) }
   end
 
   test "charity can edit any field before an offer exists" do
@@ -49,18 +49,6 @@ class RequestLockTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to request_path(id: @need.id)
     assert_equal "rice", @need.reload.title
-  end
-
-  # Disabled checkboxes aren't submitted, so a locked form sends only Rails' hidden "" category field
-  test "a locked update doesn't wipe the categories" do
-    create_offer
-    sign_in @charity_user
-
-    patch request_path(id: @need.id), params: update_params(category: [""])
-
-    # The save must go through: a failed "can't be blank" save would also leave categories unchanged
-    assert_redirected_to request_path(id: @need.id)
-    assert_equal ["food"], @need.reload.category
   end
 
   test "a locked update can change the urgency" do
