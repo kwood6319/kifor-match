@@ -44,7 +44,7 @@ ja:
     delivery_details_saved: "受け渡しの詳細を保存しました。"
     welcome_back: "おかえりなさい"
     top_categories: "今月、日本で最も必要とされているものは以下の通りです"
-    request_archived: "募集をアーカイブしました。"
+    request_archived: "募集を完了にしました。"
     request_deleted: "募集を削除しました。"
     request_fulfilled_rejection: "この募集はすでに必要数に達したため、今回の寄付はお受けできません。ご厚意に心より感謝いたします。"
     delete_charity_confirm: "このチャリティーを削除しますか？"
@@ -146,7 +146,7 @@ ja:
     close: "閉じる"
     cancel: "キャンセル"
     delete: "削除"
-    archive: "アーカイブ"
+    done: "完了"
     give_feedback: "フィードバックを送る"
     reset_categories: "カテゴリーをリセット"
     resolve: "解決"
@@ -228,8 +228,10 @@ ja:
       title: "寄付を削除"
     delete_request:
       title: "募集を削除"
-    archive_request:
-      title: "募集をアーカイブ"
+    done_request:
+      title: "この募集を完了にしますか？"
+      awaiting_feedback: "まだフィードバックを送っていない寄付があります。このまま募集を完了にしますか？"
+      open_offers: "この募集に向けて進行中の寄付はお断りとなり、寄付者に通知されます。"
   addresses:
     label:
       postal_code: "郵便番号"
