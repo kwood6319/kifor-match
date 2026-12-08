@@ -50,7 +50,7 @@ class RequestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "active", @owned_request.reload.status
   end
 
-  test "owner cannot archinve an unfulfilled request through update" do
+  test "owner cannot archive an unfulfilled request through update" do
     sign_in @owner_user
     patch request_path(id: @owned_request.id, locale: :en), params: { request: { status: "archived" } }
     assert_equal "active", @owned_request.reload.status
