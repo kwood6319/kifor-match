@@ -102,8 +102,9 @@ class OffersController < ApplicationController
   def mark_as_shipped
     authorize @offer
 
+    # Only delivery details: the rest of the offer is locked once sent
     if @offer.update(
-      offer_params.merge(status: "shipped")
+      offer_params.slice(*Offer::SHIPPING_FIELDS).merge(status: "shipped")
     )
       redirect_to request_path(@offer.request),
                   notice: t("messages.delivery_details_saved")

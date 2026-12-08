@@ -66,6 +66,7 @@ ja:
     used_good: "中古 - 良い"
     no_condition: "状態未指定"
   offers:
+    locked_once_sent: "送信後は寄付内容を編集できません。団体が返答するまでは取り下げることができます。"
     offers: "寄付"
     edit_offer: "寄付を編集"
     your_message: "あなたのメッセージ"
@@ -153,6 +154,8 @@ ja:
     activate: "再有効化"
     deactivated: "無効化済み"
   requests:
+    locked_notice: "この募集には寄付の申し出があるため、変更できるのは緊急度と必要数量の増加のみです。"
+    delete_locked: "この募集を削除するには、先に未対応の寄付を却下してください。寄付者に通知されます。"
     new_request: "新しい募集"
     create_request: "投稿"
     tell_us: "ご要望について、もう少し詳しく教えてください"

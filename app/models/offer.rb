@@ -5,8 +5,6 @@ class Offer < ApplicationRecord
   has_many_attached :photos
   has_one :feedback, dependent: :destroy
 
-  before_update :resubmit_if_amended, if: :donor_amendment?
-
   STATUSES = %w[
     submitted
     approved
@@ -38,7 +36,6 @@ class Offer < ApplicationRecord
 
   # Standard Japanese courier delivery windows (Yamato, Sagawa, Japan Post)
   ARRIVAL_TIME_SLOTS = %w[morning 14_16 16_18 18_20 19_21].freeze
-  IGNORED_AMENDMENT_FIELDS = %w[status updated_at rejection_reason active archived_at].freeze
 
   validates :quantity_offered, presence: true, numericality: { only_integer: true, greater_than: 0 }
   # allow_blank so a missing condition only reports "can't be blank"
@@ -66,7 +63,6 @@ class Offer < ApplicationRecord
 
   before_save :set_active_from_status
   # Approval is when the donor first sees where to send it, so fix the details then.
-  # A re-approval (after the donor amends the offer) takes a fresh copy.
   before_save :snapshot_delivery_details, if: -> { will_save_change_to_status?(to: "approved") }
   after_save :resync_request_quantity, if: :saved_change_to_status?
   after_update :create_terminal_notification, if: :saved_change_to_status?
@@ -99,7 +95,7 @@ class Offer < ApplicationRecord
   end
 
   # Donor dismissed a rejected offer. Status stays "rejected" so it can still be shown in history.
-  # update_column skips validations/callbacks, so archiving never trips content checks or resubmits the offer.
+  # update_column skips validations/callbacks, so archiving never trips content checks.
   def archive!
     update_column(:archived_at, Time.current)
   end
@@ -120,15 +116,6 @@ class Offer < ApplicationRecord
   end
 
   private
-
-  def donor_amendment?
-    %w[approved rejected].include?(status_was) &&
-      (changes.keys - IGNORED_AMENDMENT_FIELDS - SHIPPING_FIELDS).any?
-  end
-
-  def resubmit_if_amended
-    self.status = "submitted"
-  end
 
   # Checked only when the donor picks a method, so a later change to the charity's
   # settings doesn't make existing offers invalid

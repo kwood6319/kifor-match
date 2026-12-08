@@ -147,6 +147,10 @@
           disabled: !offer.persisted?,
           data: { "postage-acknowledgment-target": "submitButton" } %>
       </div>
+      <%# Offers lock once sent (OfferPolicy#update?), so warn before the donor commits %>
+      <% if offer.new_record? %>
+        <p class="km--text-card-content text-danger text-end mt-2 mb-0">* <%= t("offers.locked_once_sent") %></p>
+      <% end %>
     <% end %>
   </div>
   <%# Postage modal %>

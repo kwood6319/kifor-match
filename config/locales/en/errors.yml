@@ -19,6 +19,8 @@ en:
       no_delivery_method: "Please accept at least one of shipping or drop-off"
       needed_without_shipping: "must be on, as you don't accept shipping"
       tags_or_comment_required: "Please select at least one item or add a comment"
+      locked: "can't be changed once a donor has made an offer"
+      cannot_decrease_while_locked: "can't be lowered once a donor has made an offer"
   activerecord:
     attributes:
       charity/drop_off_windows:
