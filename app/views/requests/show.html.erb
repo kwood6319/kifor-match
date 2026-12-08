@@ -73,6 +73,7 @@
       </div>
       <%= form_tag "#", method: :post, data: { action_modal_target: "form" } do %>
         <input type="hidden" name="_method" value="delete" data-action-modal-target="method">
+        <div class="modal-body km--text-card-content" data-action-modal-target="body" hidden></div>
         <div class="modal-footer">
           <button type="button" class="km--btn km--btn-outline" data-bs-dismiss="modal"><%= t("buttons.cancel") %></button>
           <%= submit_tag t("buttons.delete"), class: "km--btn km--btn-danger", data: { action_modal_target: "submit", default_label: t("buttons.delete")} %>

@@ -90,26 +90,40 @@
     </div>
   </div>
   <%# Actions need the #deleteModal that requests/show renders %>
-  <% if local_assigns[:show_actions] %>
-    <% can_archive = policy(request).archive? %>
+  <% if local_assigns[:show_actions] && policy(request).archive? %>
+    <%# Need met: archiving is the only step left, so Done is the only action.
+        Confirm only when Done would skip feedback or decline donations still on their way. %>
+    <% done_warning = if request.awaiting_feedback?
+                        t("modals.done_request.awaiting_feedback")
+                      elsif request.open_offers?
+                        t("modals.done_request.open_offers")
+                      end %>
+    <div class="d-flex justify-content-end">
+      <% if done_warning %>
+        <button type="button"
+          class="km--btn km--btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#deleteModal"
+          data-action-url="<%= archive_request_path(id: request.id) %>"
+          data-action-method="patch"
+          data-action-title="<%= t("modals.done_request.title") %>"
+          data-action-body="<%= done_warning %>"
+          data-action-label="<%= t("buttons.done") %>"
+          data-action-variant="primary">
+          <%= t("buttons.done") %>
+        </button>
+      <% else %>
+        <%= button_to t("buttons.done"), archive_request_path(id: request.id), method: :patch,
+              class: "km--btn km--btn-primary" %>
+      <% end %>
+    </div>
+  <% elsif local_assigns[:show_actions] %>
     <% can_delete = policy(request).destroy? %>
     <% can_edit = policy(request).edit? %>
     <%# Owner could delete but a live offer blocks it: show why instead of hiding the button %>
     <% delete_locked = request.charity == current_user.charity && !request.archived? && request.locked? %>
-    <% if can_archive || can_delete || can_edit %>
+    <% if can_delete || can_edit %>
       <div class="d-flex justify-content-end flex-wrap gap-3">
-        <% if can_archive %>
-          <button type="button"
-            class="km--btn km--btn-outline"
-            data-bs-toggle="modal"
-            data-bs-target="#deleteModal"
-            data-action-url="<%= archive_request_path(request) %>"
-            data-action-method="patch"
-            data-action-title="<%= t("modals.archive_request.title") %>"
-            data-action-label="<%= t("buttons.archive") %>" >
-            <%= t("buttons.archive") %>
-          </button>
-        <% end %>
         <% if can_delete %>
           <button type="button"
             class="km--btn km--btn-danger"
