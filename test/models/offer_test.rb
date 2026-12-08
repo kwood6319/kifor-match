@@ -60,7 +60,7 @@ class OfferTest < ActiveSupport::TestCase
   end
 
   def create_donor
-    user = User.create!(email: "donor#{SecureRandom.hex(4)}@example.com", password: "password123", role: :donor)
+    user = User.create!(email: "donor#{rand(10)}@example.com", password: "password123", role: :donor)
     Donor.create!(user: user, display_name: "Test Donor")
   end
 
