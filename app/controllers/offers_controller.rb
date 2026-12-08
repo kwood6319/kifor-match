@@ -1,5 +1,5 @@
 class OffersController < ApplicationController
-  before_action :set_offer, only: %i[show destroy approve reject mark_received mark_as_shipped archive resolve]
+  before_action :set_offer, only: %i[show destroy approve reject mark_received update_shipping archive resolve]
   before_action :show_back_button, only: %i[show]
 
   def show
@@ -99,8 +99,8 @@ class OffersController < ApplicationController
     redirect_to request_path(@offer.request)
   end
 
-  def mark_as_shipped
-    authorize @offer
+  def update_shipping
+    authorize @offer, :can_edit_shipping?
 
     if @offer.update(
       offer_params.merge(status: "shipped")

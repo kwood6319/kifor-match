@@ -63,7 +63,7 @@ class OfferPolicy < ApplicationPolicy
     admin? && record.status == "flagged"
   end
 
-  def mark_as_shipped?
+  def can_edit_shipping?
     admin? || (owning_donor? && record.status.in?(%w[approved shipped]))
   end
 
