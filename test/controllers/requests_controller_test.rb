@@ -5,8 +5,8 @@ class RequestsControllerTest < ActionDispatch::IntegrationTest
 
   # SETUP
   setup do
-    @owner_user = User.create!(email: "rrrequest_owner@example.com", password: "password123", role: :charity)
-    @other_user = User.create!(email: "rrrequest_other@example.com", password: "password123", role: :charity)
+    @owner_user = User.create!(email: "request_owner@example.com", password: "password123", role: :charity)
+    @other_user = User.create!(email: "request_other@example.com", password: "password123", role: :charity)
 
     @owner_charity = Charity.create!(user: @owner_user, org_name: "Owner Charity", address_attributes: { postal_code: "1500001", region: "Kanto",
                       prefecture: "Tokyo", city: "Shibuya", street: "1-1" }, approved: true,)
