@@ -44,7 +44,7 @@ class OfferTest < ActiveSupport::TestCase
   private
 
   def create_charity
-    user = User.create!(email: "charity#{SecureRandom.hex(4)}@example.com", password: "password123", role: :charity)
+    user = User.create!(email: "charity#{rand(10)}@example.com", password: "password123", role: :charity)
     Charity.create!(user: user, org_name: "Test Charity", region: "Kanto")
   end
 
