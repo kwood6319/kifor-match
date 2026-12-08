@@ -145,8 +145,8 @@ class RequestsController < ApplicationController
 
   def request_params
     params.require(:request).permit(:title, :description, :quantity_needed,
-                                    :quantity_remaining, :condition, :urgency,
-                                    :status, :estimated_arrival, :allows_drop_off,
+                                    :condition, :urgency,
+                                    :estimated_arrival, :allows_drop_off,
                                     category: [], subcategory: [])
   end
 end
