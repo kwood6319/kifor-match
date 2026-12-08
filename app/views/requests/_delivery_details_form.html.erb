@@ -1,4 +1,4 @@
-<%# Arrival / planned drop-off details, posted to mark_as_shipped. Used when the offer is approved,
+<%# Arrival / planned drop-off details, posted to update_shipping. Used when the offer is approved,
     and again once it's on its way so the donor can change them (the status stays "shipped").
     - Shipping: arrival date (the browser's date picker), courier time window, tracking number.
     - Drop-off: the browser's date picker, then a 30-minute time slot within that day's hours. The
@@ -8,7 +8,7 @@
 <% windows = offer.drop_off? ? offer.delivery_drop_off_windows : [] %>
 <% picker = offer.drop_off? %>
 <%= simple_form_for offer,
-  url: mark_as_shipped_offer_path(offer),
+  url: update_shipping_offer_path(offer),
   method: :patch,
   html: { data: picker ? {
     controller: "drop-off-picker",

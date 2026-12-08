@@ -56,7 +56,7 @@ Rails.application.routes.draw do
         patch :approve
         patch :reject
         patch :mark_received
-        patch :mark_as_shipped
+        patch :update_shipping
         patch :archive
         patch :accept
         patch :mark_sent

@@ -139,7 +139,7 @@ class SmokeTest < ActionDispatch::IntegrationTest
     } }
     assert_response :redirect, "offers#create -> #{response.status}"
 
-    # offers#approve / #reject / #mark_received / #mark_as_shipped
+    # offers#approve / #reject / #mark_received / #update_shipping
     sign_in @charity_user
     patch "/en/offers/#{submitted_offer.id}/approve"
     assert_response :redirect, "offers#approve -> #{response.status}"
@@ -168,7 +168,7 @@ class SmokeTest < ActionDispatch::IntegrationTest
     patch "/en/offers/#{approved_offer.id}", params: {
       offer: { tracking_number: "TRACK123", estimated_arrival: Date.tomorrow }
     }
-    assert_response :redirect, "offers#mark_as_shipped(update) -> #{response.status}"
+    assert_response :redirect, "offers#update_shipping(update) -> #{response.status}"
 
     # offers#destroy
     destroyable_offer = Offer.new(
