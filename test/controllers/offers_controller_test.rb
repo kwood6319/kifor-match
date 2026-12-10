@@ -59,7 +59,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
 
   test "another donor cannot mark the offer as shipped" do
     sign_in @other_user
-    patch mark_as_shipped_offer_path(id: @offer.id, locale: :en), params: { offer: { tracking_number: "FORGED"} }
+    patch update_shipping_offer_path(id: @offer.id, locale: :en), params: { offer: { tracking_number: "FORGED"} }
     assert_redirected_to root_path
     assert_equal "submitted", @offer.reload.status
     assert_nil @offer.tracking_number
@@ -99,7 +99,7 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
 
   test "donor cannot ship unapproved offer" do
     sign_in @owner_user
-    patch mark_as_shipped_offer_path(id: @offer.id, locale: :en), params: { offer: { tracking_number: "TRACK123" } }
+    patch update_shipping_offer_path(id: @offer.id, locale: :en), params: { offer: { tracking_number: "TRACK123" } }
     assert_equal "submitted", @offer.reload.status
   end
 

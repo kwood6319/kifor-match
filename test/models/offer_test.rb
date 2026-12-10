@@ -44,14 +44,17 @@ class OfferTest < ActiveSupport::TestCase
   private
 
   def create_charity
-    user = User.create!(email: "charity#{rand(10)}@example.com", password: "password123", role: :charity)
-    Charity.create!(user: user, org_name: "Test Charity", region: "Kanto")
+    user = User.create!(email: "charity#{SecureRandom.hex(4)}@example.com", password: "password123", role: :charity)
+    Charity.create!(user: user, org_name: "Test Charity",
+                    address_attributes: { postal_code: "1500001", region: "Kanto", prefecture: "Tokyo",
+                                          city: "Shibuya", street: "1-2-3" })
   end
 
   def create_request(attrs = {})
     Request.create!({
       charity: create_charity,
       title: "Canned food",
+      category: ["food"],
       description: "Needed for shelter",
       condition: "new",
       urgency: "medium",
@@ -60,7 +63,7 @@ class OfferTest < ActiveSupport::TestCase
   end
 
   def create_donor
-    user = User.create!(email: "donor#{rand(10)}@example.com", password: "password123", role: :donor)
+    user = User.create!(email: "donor#{SecureRandom.hex(4)}@example.com", password: "password123", role: :donor)
     Donor.create!(user: user, display_name: "Test Donor")
   end
 
