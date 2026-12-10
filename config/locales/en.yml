@@ -73,7 +73,7 @@ en:
     delivery_details_saved: "Delivery details saved."
     welcome_back: "Welcome back"
     top_categories: "Here's what's most needed in Japan this month"
-    request_archived: "Need archived."
+    request_archived: "Need marked as done."
     request_deleted: "Need deleted."
     request_fulfilled_rejection: "This need has already been met, so we're unable to accept your donation. Thank you so much for your generosity!"
     delete_charity_confirm: "Delete this charity?"
@@ -175,7 +175,7 @@ en:
     close: "Close"
     cancel: "Cancel"
     delete: "Delete"
-    archive: "Archive"
+    done: "Done"
     give_feedback: "Give feedback"
     resolve: "Resolve"
     deactivate: "Deactivate"
@@ -257,8 +257,10 @@ en:
       title: "Delete Donation"
     delete_request:
       title: "Delete Need"
-    archive_request:
-      title: "Archive Need"
+    done_request:
+      title: "Mark this need as done?"
+      awaiting_feedback: "Some donations are still waiting for your feedback. Mark this need as done anyway?"
+      open_offers: "Donations still on their way to this need will be declined, and those donors will be notified."
   addresses:
     # Shipping slip (送り状) boxes; the Japanese terms are kept so donors can match them
     label:

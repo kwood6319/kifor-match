@@ -132,6 +132,16 @@ class Request < ApplicationRecord
     offers.where.not(status: "rejected").exists?
   end
 
+  # Donations that have arrived but the charity hasn't given feedback on yet
+  def awaiting_feedback?
+    offers.where(status: "received").exists?
+  end
+
+  # Donations still on their way; archiving declines them and notifies the donors
+  def open_offers?
+    offers.where(status: OPEN_OFFER_STATUSES).exists?
+  end
+
   # Drop-off needs both: the charity takes drop-offs at all, and allows it for this need
   def drop_off_available?
     allows_drop_off? && charity.accepts_drop_off?
