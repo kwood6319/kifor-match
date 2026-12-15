@@ -24,16 +24,7 @@ class SmokeTest < ActionDispatch::IntegrationTest
       quantity_needed: 3
     )
 
-    @offer = Offer.new(
-      request: @req,
-      donor: @donor,
-      quantity_offered: 1,
-      condition: "new",
-      can_ship_by: Date.tomorrow,
-      status: "received"
-    )
-    @offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    @offer.save!
+    @offer = create_smoke_offer(@donor, status: "received")
 
     @notification = OfferRejectedNotification.create!(recipient: @donor, offer: @offer)
   end
@@ -42,6 +33,14 @@ class SmokeTest < ActionDispatch::IntegrationTest
   def create_smoke_donor(name)
     user = User.create!(email: "smoke_#{name}@example.com", password: "password123", role: :donor)
     [user, Donor.create!(user: user, display_name: "Smoke #{name}")]
+  end
+
+  def create_smoke_offer(donor, status:, quantity: 1)
+    offer = Offer.new(request: @req, donor: donor, quantity_offered: quantity, condition: "new",
+                      can_ship_by: Date.tomorrow, status: status)
+    offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
+    offer.save!
+    offer
   end
 
   def visit_as(user, path, label)
@@ -101,21 +100,11 @@ class SmokeTest < ActionDispatch::IntegrationTest
 
   test "archive request rejects open offers and does not 500" do
     _, open_donor = create_smoke_donor("open_donor")
-    open_offer = Offer.new(
-      request: @req, donor: open_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "submitted"
-    )
-    open_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    open_offer.save!
+    open_offer = create_smoke_offer(open_donor, status: "submitted")
 
     # quantity_remaining is derived from fulfilled offers, so fulfil the remaining 2 with a received offer
     _, fulfilling_donor = create_smoke_donor("fulfilling_donor")
-    fulfilling_offer = Offer.new(
-      request: @req, donor: fulfilling_donor, quantity_offered: 2, condition: "new",
-      can_ship_by: Date.tomorrow, status: "received"
-    )
-    fulfilling_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    fulfilling_offer.save!
+    fulfilling_offer = create_smoke_offer(fulfilling_donor, status: "received", quantity: 2)
     sign_in @charity_user
     patch "/en/requests/#{@req.id}/archive"
     assert_response :redirect
@@ -124,12 +113,7 @@ class SmokeTest < ActionDispatch::IntegrationTest
 
   test "write actions do not 500" do
     _, submitting_donor = create_smoke_donor("submitting_donor")
-    submitted_offer = Offer.new(
-      request: @req, donor: submitting_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "submitted"
-    )
-    submitted_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    submitted_offer.save!
+    submitted_offer = create_smoke_offer(submitting_donor, status: "submitted")
 
     other_charity_user = User.create!(email: "smoke_charity2@example.com", password: "password123", role: :charity)
     other_charity = Charity.create!(user: other_charity_user, org_name: "Smoke Charity 2",
@@ -152,13 +136,15 @@ class SmokeTest < ActionDispatch::IntegrationTest
     assert_response :redirect, "requests#update -> #{response.status}"
 
     # offers#create (donor submits an offer)
-    new_offer_user, = create_smoke_donor("new_offer_donor")
+    # The controller also redirects when it refuses an offer, so check the offer was saved
+    new_offer_user, new_offer_donor = create_smoke_donor("new_offer_donor")
     sign_in new_offer_user
     post "/en/requests/#{@req.id}/offers", params: { offer: {
       quantity_offered: 1, condition: "new", can_ship_by: Date.tomorrow,
       photos: [Rack::Test::UploadedFile.new(StringIO.new("fake"), "image/jpeg", original_filename: "p.jpg")]
     } }
     assert_response :redirect, "offers#create -> #{response.status}"
+    assert Offer.exists?(request: @req, donor: new_offer_donor), "offers#create redirected but saved no offer"
 
     # offers#approve / #reject / #mark_received / #update_shipping
     sign_in @charity_user
@@ -168,46 +154,30 @@ class SmokeTest < ActionDispatch::IntegrationTest
 
     # A charity can only reject offers it hasn't approved yet, so reject a separate submitted offer
     _, rejected_donor = create_smoke_donor("rejected_donor")
-    rejectable_offer = Offer.new(
-      request: @req, donor: rejected_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "submitted"
-    )
-    rejectable_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    rejectable_offer.save!
+    rejectable_offer = create_smoke_offer(rejected_donor, status: "submitted")
     patch "/en/offers/#{rejectable_offer.id}/reject", params: { rejection_reason: "no longer needed" }
     assert_response :redirect, "offers#reject -> #{response.status}"
     assert_equal "rejected", rejectable_offer.reload.status
 
     _, shipping_donor = create_smoke_donor("shipping_donor")
-    shipped_offer = Offer.new(
-      request: @req, donor: shipping_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "shipped"
-    )
-    shipped_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    shipped_offer.save!
+    shipped_offer = create_smoke_offer(shipping_donor, status: "shipped")
     patch "/en/offers/#{shipped_offer.id}/mark_received"
     assert_response :redirect, "offers#mark_received -> #{response.status}"
+    assert_equal "received", shipped_offer.reload.status
 
-    approved_offer = Offer.new(
-      request: @req, donor: other_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "approved"
-    )
-    approved_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    approved_offer.save!
+    approved_offer = create_smoke_offer(other_donor, status: "approved")
     sign_in other_donor_user
-    patch "/en/offers/#{approved_offer.id}", params: {
+    patch "/en/offers/#{approved_offer.id}/update_shipping", params: {
       offer: { tracking_number: "TRACK123", estimated_arrival: Date.tomorrow }
     }
-    assert_response :redirect, "offers#update_shipping(update) -> #{response.status}"
+    assert_response :redirect, "offers#update_shipping -> #{response.status}"
+    approved_offer.reload
+    assert_equal "TRACK123", approved_offer.tracking_number
+    assert_equal "shipped", approved_offer.status
 
     # offers#destroy
     destroying_user, destroying_donor = create_smoke_donor("destroying_donor")
-    destroyable_offer = Offer.new(
-      request: @req, donor: destroying_donor, quantity_offered: 1, condition: "new",
-      can_ship_by: Date.tomorrow, status: "submitted"
-    )
-    destroyable_offer.photos.attach(io: StringIO.new("fake"), filename: "photo.jpg", content_type: "image/jpeg")
-    destroyable_offer.save!
+    destroyable_offer = create_smoke_offer(destroying_donor, status: "submitted")
     sign_in destroying_user
     delete "/en/offers/#{destroyable_offer.id}"
     assert_response :redirect, "offers#destroy -> #{response.status}"
