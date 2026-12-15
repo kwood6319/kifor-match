@@ -181,6 +181,7 @@ class SmokeTest < ActionDispatch::IntegrationTest
     sign_in destroying_user
     delete "/en/offers/#{destroyable_offer.id}"
     assert_response :redirect, "offers#destroy -> #{response.status}"
+    assert_not Offer.exists?(destroyable_offer.id), "offers#destroy redirected but the offer still exists"
 
     # feedbacks#create
     sign_in @charity_user
