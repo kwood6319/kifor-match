@@ -111,7 +111,7 @@ class RequestsController < ApplicationController
   def archive
     authorize @request
     @request.archive!
-    redirect_to request_path(@request), notice: t("messages.request_archived")
+    redirect_to charities_dashboard_path, notice: t("messages.request_archived"), status: :see_other
   end
 
   def destroy
