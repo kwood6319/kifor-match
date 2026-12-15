@@ -177,7 +177,7 @@ class RequestLockTest < ActionDispatch::IntegrationTest
     offer = create_offer(status: "approved")
     sign_in @donor_user
 
-    patch mark_as_shipped_offer_path(id: offer.id),
+    patch update_shipping_offer_path(id: offer.id),
           params: { offer: { tracking_number: "TRACK123", estimated_arrival: Date.tomorrow, quantity_offered: 3 } }
 
     offer.reload
