@@ -58,10 +58,12 @@ class OffersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "another donor cannot mark the offer as shipped" do
+    # Approved, so the owner could ship it: only the ownership check can refuse this donor
+    @offer.update!(status: "approved")
     sign_in @other_user
     patch update_shipping_offer_path(id: @offer.id, locale: :en), params: { offer: { tracking_number: "FORGED"} }
     assert_redirected_to root_path
-    assert_equal "submitted", @offer.reload.status
+    assert_equal "approved", @offer.reload.status
     assert_nil @offer.tracking_number
   end
 
