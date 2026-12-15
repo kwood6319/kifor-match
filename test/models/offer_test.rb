@@ -43,8 +43,12 @@ class OfferTest < ActiveSupport::TestCase
 
   private
 
+  def unique_email(prefix)
+    "#{prefix}#{SecureRandom.hex(4)}@example.com"
+  end
+
   def create_charity
-    user = User.create!(email: "charity#{SecureRandom.hex(4)}@example.com", password: "password123", role: :charity)
+    user = User.create!(email: unique_email("charity"), password: "password123", role: :charity)
     Charity.create!(user: user, org_name: "Test Charity",
                     address_attributes: { postal_code: "1500001", region: "Kanto", prefecture: "Tokyo",
                                           city: "Shibuya", street: "1-2-3" })
@@ -63,7 +67,7 @@ class OfferTest < ActiveSupport::TestCase
   end
 
   def create_donor
-    user = User.create!(email: "donor#{SecureRandom.hex(4)}@example.com", password: "password123", role: :donor)
+    user = User.create!(email: unique_email("donor"), password: "password123", role: :donor)
     Donor.create!(user: user, display_name: "Test Donor")
   end
 
